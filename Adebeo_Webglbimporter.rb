@@ -30,7 +30,7 @@
     # Attach some nice info.
     ext.creator     = 'Adebeo, Inc.'
     ext.version     = Adebeo::Webglbimporter::VERSION
-    ext.copyright   = '2024 Adebeo'
+    ext.copyright   = '2026 Adebeo'
     ext.description = 'Adebeo Import glb files from web'
 
     #SKETCHUP_CONSOLE.show

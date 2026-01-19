@@ -1,10 +1,9 @@
 {
-	"tool":
-	{
-		"description":"Draw Cube",
-		"command":"Adebeo::Webglbimporter::tool_launcher",
-		"isMenu":true,
-		"isToolbar":true,
-		"isContext":true
-	}		
+	"tool": {
+		"description": "Import GLB from web",
+		"command": "Adebeo::Webglbimporter.show_browser",
+		"isMenu": true,
+		"isToolbar": true,
+		"isContext": true
+	}
 }
