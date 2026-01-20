@@ -257,20 +257,9 @@ module Adebeo
 
       # Importer le GLB
       model.start_operation('Import GLB Model', true)
-      begin
-        status = model.import(filepath, false) # false = pas de summary dialog
-        model.commit_operation
-
-        if status
-          ::UI.messagebox("Modèle GLB importé avec succès !")
-        else
-          model.abort_operation
-          ::UI.messagebox("Échec de l'import du modèle. Le format n'est peut-être pas supporté.")
-        end
-      rescue => e
-        model.abort_operation
-        ::UI.messagebox("Erreur lors de l'import : #{e.message}")
-      end
+      definition = model.definitions.load(filepath)
+      model.place_component(definition)
+      model.commit_operation
     end
 
     def self.show_legal_notification
