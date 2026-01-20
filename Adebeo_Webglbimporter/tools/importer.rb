@@ -69,6 +69,7 @@ module Adebeo
     DISCLAIMER_SHORT_EN = "GLB Web Importer © Adebeo - Personal use only. Verify downloaded models' rights."
 
     def self.show_browser
+      self.show_legal_notification
       # Si le dialog existe déjà, le ramener au premier plan
       if @browser_dialog && @browser_dialog.visible?
         @browser_dialog.bring_to_front
@@ -257,9 +258,22 @@ module Adebeo
 
       # Importer le GLB
       model.start_operation('Import GLB Model', true)
-      definition = model.definitions.load(filepath)
-      model.place_component(definition)
-      model.commit_operation
+      begin
+        status = model.import(filepath, false) # false = pas de summary dialog
+        # definition = model.definitions.load(filepath)
+        # model.place_component(definition)
+        model.commit_operation
+
+        if status
+          ::UI.messagebox("Modèle GLB importé avec succès !")
+        else
+          model.abort_operation
+          ::UI.messagebox("Échec de l'import du modèle. Le format n'est peut-être pas supporté.")
+        end
+      rescue => e
+        model.abort_operation
+        ::UI.messagebox("Erreur lors de l'import : #{e.message}")
+      end
     end
 
     def self.show_legal_notification

@@ -21,7 +21,7 @@ module Adebeo
     end.freeze
 
     # Check if we're in development mode
-    IS_DEVELOPMENT = (File.extname(__FILE__) == ".rb").freeze
+    IS_DEVELOPMENT = false#(File.extname(__FILE__) == ".rb").freeze
 
     # standard vectors
     REDV = Geom::Vector3d.new(1, 0, 0).freeze
