@@ -1,7 +1,14 @@
 {
-	"tool": {
-		"description": "Import GLB from web",
+	"show_browser": {
+		"description": "Open GLB Browser",
 		"command": "Adebeo::Webglbimporter.show_browser",
+		"isMenu": true,
+		"isToolbar": true,
+		"isContext": true
+	},
+	"import_glb": {
+		"description": "Import GLB from current page",
+		"command": "Adebeo::Webglbimporter.import_glb",
 		"isMenu": true,
 		"isToolbar": true,
 		"isContext": true
