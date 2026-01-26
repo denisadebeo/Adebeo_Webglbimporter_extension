@@ -12,7 +12,7 @@
 
   module Adebeo
     module Webglbimporter
-      VERSION = "1"
+      VERSION = "1.1"
       PLUGIN = self
       LH = LanguageHandler.new("messages.strings").freeze
     end

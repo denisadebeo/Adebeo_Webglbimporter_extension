@@ -26,7 +26,7 @@ module Adebeo::Webglbimporter
         setup_menu(cmd_of_extension, toolbar[:name])
         setup_reloader
         setup_toolbar_ui(cmd_of_extension, toolbar[:name])
-        setup_context_menu(cmd_of_extension, toolbar[:name])
+        #setup_context_menu(cmd_of_extension, toolbar[:name])
         create_commands(cmd_of_extension)
         create_options_command
       end
@@ -59,17 +59,17 @@ module Adebeo::Webglbimporter
 
       # Set up the context menu
       def setup_context_menu(cmd_of_extension, toolbar_name)
-        context_items = cmd_of_extension.select { |_, v| v[:isContext] == true }
-        return unless context_items.any?
+        # context_items = cmd_of_extension.select { |_, v| v[:isContext] == true }
+        # return unless context_items.any?
 
-        cmd_contexts = context_items.transform_values { |v| v[:command] }
+        # cmd_contexts = context_items.transform_values { |v| v[:command] }
 
-        UI.add_context_menu_handler do |context_menu|
-          submenu = context_menu.add_submenu(toolbar_name)
-          cmd_contexts.each do |description, cmd|
-            submenu.add_item(description) { eval(cmd) }
-          end
-        end
+        # UI.add_context_menu_handler do |context_menu|
+        #   submenu = context_menu.add_submenu(toolbar_name)
+        #   cmd_contexts.each do |description, cmd|
+        #     submenu.add_item(description) { eval(cmd) }
+        #   end
+        # end
       end
 
       # Create commands for all items in the configuration

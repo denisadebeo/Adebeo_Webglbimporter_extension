@@ -182,6 +182,8 @@ module Adebeo
       return if url.nil? || url.empty?
 
       begin
+        require 'uri'
+
         # Créer un dossier temporaire
         temp_dir = File.join(Sketchup.temp_dir, "glb_import")
         Dir.mkdir(temp_dir) unless Dir.exist?(temp_dir)
@@ -190,18 +192,25 @@ module Adebeo
         filename = "#{Time.now.strftime('%Y%m%d_%H%M%S')}_model.glb" if filename.empty? || !filename.include?('.glb')
         filepath = File.join(temp_dir, filename)
         puts filepath
+
         # Message de progression
         Sketchup.status_text = "Téléchargement du modèle GLB..."
 
-        # Télécharger le fichier
-        download_file(url, filepath)
+        # Télécharger le fichier de manière asynchrone
+        download_file(url, filepath) do |success, error_message|
+          if success
+            Sketchup.status_text = "Import du modèle dans SketchUp..."
 
-        Sketchup.status_text = "Import du modèle dans SketchUp..."
+            # Importer dans SketchUp
+            import_glb_file(filepath)
 
-        # Importer dans SketchUp
-        import_glb_file(filepath)
-
-        Sketchup.status_text = ""
+            Sketchup.status_text = ""
+          else
+            UI.messagebox("Erreur lors du téléchargement : #{error_message}")
+            puts "Erreur GLBImporter: #{error_message}"
+            Sketchup.status_text = ""
+          end
+        end
 
       rescue => e
         UI.messagebox("Erreur lors de l'import : #{e.message}")
@@ -211,32 +220,43 @@ module Adebeo
       end
     end
 
-    def self.download_file(url, filepath)
-      require 'net/http'
-      require 'uri'
-      require 'openssl'
+    def self.download_file(url, filepath, max_redirects = 5, &callback)
+      if max_redirects <= 0
+        callback.call(false, "Trop de redirections") if callback
+        return
+      end
 
-      uri = URI.parse(url)
+      # Utiliser l'API HTTP de SketchUp (compatible avec l'environnement SketchUp)
+      headers = {
+        'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+      }
+      request = Sketchup::Http::Request.new(url, Sketchup::Http::GET)
+      request.headers = headers
 
-      Net::HTTP.start(uri.host, uri.port,
-                      use_ssl: uri.scheme == 'https',
-                      verify_mode: OpenSSL::SSL::VERIFY_NONE) do |http|
-        request = Net::HTTP::Get.new(uri.request_uri)
-        request['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-
-        http.request(request) do |response|
-          # Gérer les redirections
-          case response
-          when Net::HTTPRedirection
-            download_file(response['location'], filepath)
-            return
-          end
-
-          File.open(filepath, 'wb') do |file|
-            response.read_body do |chunk|
-              file.write(chunk)
+      # Démarrer la requête de manière asynchrone
+      request.start do |_req, response|
+        begin
+          case response.status_code
+          when 300..399
+            # Gérer les redirections HTTP
+            redirect_url = response.headers['Location'] || response.headers['location']
+            if redirect_url
+              # Redirection récursive
+              download_file(redirect_url, filepath, max_redirects - 1, &callback)
+            else
+              callback.call(false, "Redirection sans URL de destination") if callback
             end
+          when 200..299
+            # Succès - écrire le contenu dans le fichier
+            File.open(filepath, 'wb') do |file|
+              file.write(response.body)
+            end
+            callback.call(true, nil) if callback
+          else
+            callback.call(false, "Erreur HTTP #{response.status_code}") if callback
           end
+        rescue => e
+          callback.call(false, e.message) if callback
         end
       end
     end
